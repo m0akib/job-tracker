@@ -28,7 +28,7 @@ function syncOutcome() {
   outcome.disabled = !closed; // a disabled field skips the "required" check
 }
 
-export function openJob(id: string | null) {
+export function openJob(id: string | null, newStage: Stage = 'circular') {
   const card = board.cards.find((c) => c.id === id);
   openId = card?.id ?? null;
   title.textContent = card ? 'Edit job' : 'Add job';
@@ -37,13 +37,14 @@ export function openJob(id: string | null) {
   name.value = card?.name ?? '';
   description.value = card?.description ?? '';
   date.value = card?.date ?? '';
-  stage.value = card?.stage ?? 'circular';
+  stage.value = card?.stage ?? newStage;
   outcome.value = card?.outcome ?? '';
   syncOutcome();
   errorText.hidden = true;
   original = values();
   showAttachments(openId);
   if (!dialog.open) dialog.showModal();
+  dialog.scrollTop = 0;
   if (!card) name.focus();
 }
 
@@ -89,6 +90,7 @@ form.addEventListener('submit', (event) => {
       const saved = await save(() => sendJson('POST', '/api/cards', input));
       // stay open on the new job (the server puts it first), ready for attachments
       openJob(saved.cards[0]!.id);
+      find('#attachments', dialog).scrollIntoView({ block: 'nearest' });
     }
   });
 });

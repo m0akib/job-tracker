@@ -7,6 +7,13 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* phones, and anything else used with a finger (job tracker only) */
+@custom-variant touch {
+  @media (max-width: 47.99rem), (pointer: coarse) {
+    @slot;
+  }
+}
+
 /* ---------------------------------------------------------------------------
  * 1. Primitive palette — three OKLCH seeds, everything else is derived
  * ------------------------------------------------------------------------- */
@@ -419,6 +426,10 @@
     outline: 2px solid var(--ui-accent);
     outline-offset: -1px;
   }
+  @media (max-width: 47.99rem), (pointer: coarse) {
+    min-height: 2.75rem;
+    font-size: 1rem; /* iOS zooms in on fields with smaller text */
+  }
 }
 
 @utility label {
@@ -434,6 +445,7 @@
   width: min(100% - 2rem, 36rem);
   max-height: calc(100dvh - 2rem);
   overflow-y: auto;
+  overscroll-behavior: contain;
   border: 1px solid var(--ui-border);
   background-color: var(--ui-surface);
   color: var(--ui-text);
@@ -443,6 +455,34 @@
 }
 
 .dark { color-scheme: dark; } /* native date pickers and menus */
+
+/* the page behind an open dialog stays put */
+html:has(dialog[open]) { overflow: hidden; }
+
+/* Says where a card went. Only for screen readers on desktop, where the move is visible. */
+.status {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (max-width: 47.99rem) {
+  .status:not(:empty) {
+    inset-inline: 1rem;
+    bottom: calc(5.5rem + env(safe-area-inset-bottom));
+    z-index: 30;
+    width: fit-content;
+    height: auto;
+    margin-inline: auto;
+    padding: 0.5rem 1rem;
+    clip-path: none;
+    border: 1px solid var(--ui-border);
+    border-radius: 2px;
+    background-color: var(--ui-surface-strong);
+    font-size: 0.875rem;
+  }
+}
 
 /* where a dragged card will land */
 [data-card].drop-before { box-shadow: 0 -3px 0 var(--ui-accent); }

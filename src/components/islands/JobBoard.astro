@@ -11,23 +11,26 @@ const { board } = Astro.props;
 
 <div id="board-data" data-board={JSON.stringify(board)} hidden></div>
 
-<div class="flex items-center justify-between gap-4 border-b border-line px-5 py-5 md:px-8">
-  <h1 class="font-display text-2xl">Job board</h1>
-  <button type="button" data-new class="btn-primary rounded-sm px-4 py-2 font-mono text-xs">Add job</button>
+<div class="flex items-center justify-between gap-4 md:border-b md:border-line md:px-8 md:py-5">
+  <h1 class="font-display text-2xl max-md:sr-only">Job board</h1>
+  {/* on phones the button is a bar at the bottom, within reach of the thumb */}
+  <div class="max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-20 max-md:border-t max-md:border-line max-md:bg-surface max-md:px-4 max-md:pt-3 max-md:pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+    <button type="button" data-new class="btn-primary rounded-sm px-4 py-2 font-mono text-xs touch:min-h-12 touch:text-sm max-md:w-full">Add job</button>
+  </div>
 </div>
 
-<nav aria-label="Jobs by stage" class="grid grid-cols-3 gap-px border-b border-line bg-line-subtle md:grid-cols-6">
+<nav data-stage-nav aria-label="Jobs by stage" class="grid grid-cols-6 gap-px border-b border-line bg-line-subtle max-md:sticky max-md:top-0 max-md:z-10">
   {
     STAGES.map((stage) => (
-      <a href={`#stage-${stage.id}`} class="bg-surface px-4 py-4 hover:bg-accent-subtle focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent">
-        <span data-count={stage.id} class="block font-display text-3xl leading-none">{board.cards.filter((c) => c.stage === stage.id).length}</span>
-        <span class="mt-2 block font-mono text-2xs text-muted">{stage.label}</span>
+      <a href={`#stage-${stage.id}`} class="bg-surface hover:bg-accent-subtle max-md:border-b-2 max-md:border-transparent max-md:py-2.5 max-md:text-center max-md:aria-[current=true]:border-accent max-md:aria-[current=true]:bg-canvas md:px-4 md:py-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent">
+        <span data-count={stage.id} class="block font-display text-xl leading-none md:text-3xl">{board.cards.filter((c) => c.stage === stage.id).length}</span>
+        <span class="mt-1 block font-mono text-[0.625rem] text-muted in-aria-[current=true]:max-md:text-accent md:mt-2 md:text-2xs">{stage.label}</span>
       </a>
     ))
   }
 </nav>
 
-<dl class="flex flex-wrap gap-x-6 gap-y-1 border-b border-line px-5 py-3 font-mono text-2xs text-muted md:px-8">
+<dl class="flex flex-wrap gap-x-6 gap-y-1 border-b border-line px-4 py-2 font-mono text-2xs text-muted md:px-8 md:py-3">
   {
     OUTCOMES.map((outcome) => (
       <div class="flex gap-2">
@@ -38,40 +41,46 @@ const { board } = Astro.props;
   }
 </dl>
 
-<div class="relative grid auto-cols-[minmax(14rem,1fr)] grid-flow-col overflow-x-auto" tabindex="0" role="region" aria-label="Job stages">
+{/* phones show one stage at a time and snap to it when swiped */}
+<div data-stages class="relative grid grid-flow-col overflow-x-auto max-md:no-scrollbar max-md:auto-cols-[100%] max-md:snap-x max-md:snap-mandatory max-md:overscroll-x-contain max-md:pb-28 motion-safe:max-md:scroll-smooth md:auto-cols-[minmax(14rem,1fr)]" tabindex="0" role="region" aria-label="Job stages">
   {
     STAGES.map((stage) => (
-      <section data-column={stage.id} aria-labelledby={`stage-${stage.id}`} class="flex min-h-96 min-w-0 flex-col border-l border-line-subtle first:border-l-0">
-        <h2 id={`stage-${stage.id}`} class="border-b border-line-subtle bg-canvas px-4 py-3 font-mono text-2xs uppercase tracking-widest text-accent target:bg-accent-subtle">
+      <section data-column={stage.id} aria-labelledby={`stage-${stage.id}`} class="flex min-h-96 min-w-0 flex-col border-line-subtle max-md:snap-start max-md:snap-always md:border-l md:first:border-l-0">
+        <h2 id={`stage-${stage.id}`} class="border-b border-line-subtle bg-canvas px-4 py-3 font-mono text-2xs uppercase tracking-widest text-accent target:bg-accent-subtle max-md:sr-only">
           {stage.label}
         </h2>
         <p data-empty class="px-4 pt-5 font-mono text-2xs text-muted" hidden>No jobs yet</p>
-        <ul data-list class="m-3 flex flex-col gap-3"></ul>
+        <ul data-list class="m-3 flex max-md:m-4 flex-col gap-3"></ul>
       </section>
     ))
   }
 </div>
 
 <template id="card-template">
-  <li data-card draggable="true" class="cursor-grab rounded-sm border border-line bg-surface-strong p-3">
-    <button type="button" data-open class="block w-full cursor-pointer text-left text-sm font-medium wrap-anywhere hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"></button>
-    <p data-description class="mt-1 line-clamp-3 text-xs whitespace-pre-line text-subtle wrap-anywhere"></p>
+  <li data-card class="cursor-pointer rounded-sm border border-line bg-surface-strong p-3 touch:p-4">
+    <button type="button" data-open class="block w-full cursor-pointer text-left text-sm font-medium touch:text-base wrap-anywhere hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"></button>
+    <p data-description class="mt-1 line-clamp-3 text-xs whitespace-pre-line text-subtle touch:text-sm wrap-anywhere"></p>
     <p data-meta class="mt-2 font-mono text-2xs text-muted"></p>
-    <label class="mt-3 flex items-center gap-2 font-mono text-2xs text-muted">
-      <span class="shrink-0">Move to</span>
-      <select data-move class="field min-w-0 cursor-pointer px-2 py-1 text-xs">
-        {STAGES.map((stage) => <option value={stage.id}>{stage.label}</option>)}
-      </select>
-    </label>
+    <div class="mt-3 flex items-center gap-2">
+      <label class="flex min-w-0 flex-1 items-center gap-2 font-mono text-2xs text-muted">
+        <span class="shrink-0 max-[22.5rem]:hidden">Move to</span>
+        <select data-move class="field min-w-0 cursor-pointer px-2 py-1 text-xs touch:text-base">
+          {STAGES.map((stage) => <option value={stage.id}>{stage.label}</option>)}
+        </select>
+      </label>
+      {/* for fingers, which can't drag cards */}
+      <button type="button" data-up class="btn hidden size-11 shrink-0 rounded-sm touch:block">↑</button>
+      <button type="button" data-down class="btn hidden size-11 shrink-0 rounded-sm touch:block">↓</button>
+    </div>
   </li>
 </template>
 
-<dialog id="job-dialog" aria-labelledby="job-dialog-title" class="dialog">
-  <div class="flex items-center justify-between gap-4 border-b border-line px-5 py-4">
+<dialog id="job-dialog" aria-labelledby="job-dialog-title" class="dialog max-md:m-0 max-md:h-dvh max-md:max-h-none max-md:w-full max-md:max-w-none max-md:border-0">
+  <div class="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-line bg-surface px-5 py-4 max-md:px-4 max-md:py-2.5">
     <h2 id="job-dialog-title" class="font-display text-xl"></h2>
-    <button type="button" data-close class="btn rounded-sm px-3 py-1.5 font-mono text-2xs">Close</button>
+    <button type="button" data-close class="btn rounded-sm px-3 py-1.5 font-mono text-2xs touch:min-h-11 touch:px-4 touch:text-xs">Close</button>
   </div>
-  <form id="job-form" class="space-y-4 px-5 py-5">
+  <form id="job-form" class="space-y-4 px-5 py-5 max-md:px-4">
     <div>
       <label class="label" for="job-name">Name</label>
       <input class="field" id="job-name" name="name" required maxlength={LIMITS.name} autocomplete="off" />
@@ -80,7 +89,7 @@ const { board } = Astro.props;
       <label class="label" for="job-description">Description</label>
       <textarea class="field" id="job-description" name="description" rows="3" maxlength={LIMITS.description}></textarea>
     </div>
-    <div class="grid gap-4 sm:grid-cols-3">
+    <div class="grid grid-cols-2 gap-4 sm:grid-cols-3">
       <div>
         <label class="label" for="job-date">Deadline or exam date</label>
         <input class="field" id="job-date" name="date" type="date" />
@@ -91,7 +100,7 @@ const { board } = Astro.props;
           {STAGES.map((stage) => <option value={stage.id}>{stage.label}</option>)}
         </select>
       </div>
-      <div data-outcome-field>
+      <div data-outcome-field class="max-sm:col-span-2">
         <label class="label" for="job-outcome">Outcome</label>
         <select class="field" id="job-outcome" name="outcome" required>
           <option value="">Choose…</option>
@@ -101,14 +110,14 @@ const { board } = Astro.props;
     </div>
     <p data-form-error role="alert" class="text-sm text-accent" hidden></p>
     <div class="flex items-center justify-between gap-4">
-      <button type="submit" class="btn-primary rounded-sm px-4 py-2 font-mono text-xs">Save</button>
-      <button type="button" data-delete class="cursor-pointer font-mono text-xs text-accent underline underline-offset-4">Delete job</button>
+      <button type="submit" class="btn-primary rounded-sm px-4 py-2 font-mono text-xs touch:min-h-11 touch:px-8">Save</button>
+      <button type="button" data-delete class="cursor-pointer touch:min-h-11 font-mono text-xs text-accent underline underline-offset-4">Delete job</button>
     </div>
   </form>
 
-  <p data-attach-hint class="border-t border-line-subtle px-5 py-4 text-sm text-muted">Add the job first, then attach notes, links and files.</p>
+  <p data-attach-hint class="border-t border-line-subtle px-5 py-4 text-sm text-muted max-md:px-4">Add the job first, then attach notes, links and files.</p>
 
-  <section id="attachments" aria-labelledby="attachments-title" class="border-t border-line px-5 py-5">
+  <section id="attachments" aria-labelledby="attachments-title" class="border-t border-line px-5 py-5 max-md:px-4 max-md:pb-[max(1.25rem,env(safe-area-inset-bottom))]">
     <h3 id="attachments-title" class="font-display text-lg">Attachments</h3>
     <ul data-attachment-list class="mt-3 divide-y divide-line-subtle border-y border-line-subtle empty:hidden"></ul>
 
@@ -117,19 +126,19 @@ const { board } = Astro.props;
 
     <label data-drop-zone class="mt-4 block cursor-pointer rounded-sm border border-dashed border-line px-4 py-5 text-center text-sm text-subtle focus-within:outline-2 focus-within:outline-accent hover:border-accent hover:bg-accent-subtle">
       <input type="file" id="attach-files" multiple class="sr-only" />
-      <span class="font-medium text-default">Choose files</span>, or drop or paste them here
+      <span class="font-medium text-default">Choose files</span><span class="touch:hidden">, or drop or paste them here</span><span class="hidden touch:inline"> or take a photo</span>
       <span class="mt-1 block font-mono text-2xs text-muted">Images, PDFs or any other file, up to 25 MB each</span>
     </label>
 
     <form id="link-form" class="mt-4 grid gap-2 sm:grid-cols-[2fr_1fr_auto]">
       <input class="field" name="url" aria-label="Web address" placeholder="Web address" inputmode="url" required maxlength={LIMITS.url} autocomplete="off" />
       <input class="field" name="title" aria-label="Link title (optional)" placeholder="Title (optional)" maxlength={LIMITS.title} autocomplete="off" />
-      <button class="btn rounded-sm px-4 py-2 font-mono text-xs">Add link</button>
+      <button class="btn rounded-sm px-4 py-2 font-mono text-xs touch:min-h-11">Add link</button>
     </form>
 
     <form id="note-form" class="mt-4">
       <textarea class="field" name="text" aria-label="Note" placeholder="Write a note" rows="3" required maxlength={LIMITS.note}></textarea>
-      <button class="btn mt-1 rounded-sm px-4 py-2 font-mono text-xs">Add note</button>
+      <button class="btn mt-1 rounded-sm px-4 py-2 font-mono text-xs touch:min-h-11 max-sm:w-full">Add note</button>
     </form>
   </section>
 </dialog>
@@ -142,7 +151,7 @@ const { board } = Astro.props;
       <a data-link target="_blank" rel="noopener noreferrer" class="text-accent underline underline-offset-4" hidden></a>
       <p data-detail class="mt-1 font-mono text-2xs text-muted"></p>
     </div>
-    <button type="button" data-remove class="btn shrink-0 rounded-sm px-2 py-1 font-mono text-2xs">Remove</button>
+    <button type="button" data-remove class="btn shrink-0 rounded-sm px-2 py-1 font-mono text-2xs touch:min-h-11 touch:px-3">Remove</button>
   </li>
 </template>
 
@@ -150,16 +159,16 @@ const { board } = Astro.props;
   <form method="dialog" class="px-5 py-5">
     <h2 id="outcome-dialog-title" class="font-display text-xl">How did it end?</h2>
     <div class="mt-4 grid gap-2">
-      {OUTCOMES.map((outcome) => <button value={outcome.id} class="btn rounded-sm px-4 py-2 font-mono text-xs">{outcome.label}</button>)}
-      <button value="" class="mt-2 cursor-pointer font-mono text-xs text-muted underline underline-offset-4">Cancel</button>
+      {OUTCOMES.map((outcome) => <button value={outcome.id} class="btn rounded-sm px-4 py-2 font-mono text-xs touch:min-h-12 touch:text-sm">{outcome.label}</button>)}
+      <button value="" class="mt-2 cursor-pointer touch:min-h-11 font-mono text-xs text-muted underline underline-offset-4">Cancel</button>
     </div>
   </form>
 </dialog>
 
-<p data-status role="status" class="sr-only"></p>
-<div data-error role="alert" class="fixed inset-x-4 bottom-4 z-40 mx-auto flex max-w-lg items-center justify-between gap-4 rounded-sm border border-accent bg-surface px-4 py-3 text-sm" hidden>
+<p data-status role="status" class="status"></p>
+<div data-error role="alert" class="fixed inset-x-4 bottom-4 max-md:bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-lg items-center justify-between gap-4 rounded-sm border border-accent bg-surface px-4 py-3 text-sm" hidden>
   <span data-error-text></span>
-  <button type="button" data-error-close class="btn shrink-0 rounded-sm px-3 py-1 font-mono text-2xs">Dismiss</button>
+  <button type="button" data-error-close class="btn shrink-0 rounded-sm px-3 py-1 font-mono text-2xs touch:min-h-11">Dismiss</button>
 </div>
 
 <script>
