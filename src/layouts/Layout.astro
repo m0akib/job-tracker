@@ -26,15 +26,15 @@ const { title } = Astro.props;
   <body class="relative bg-frame-background text-default antialiased">
     <a href="#main-content" class="btn sr-only fixed top-3 left-3 z-50 rounded-sm px-4 py-2 font-mono text-2xs uppercase tracking-wider focus:not-sr-only">Skip to content</a>
 
-    <div class="mx-auto max-w-(--site-max-width) px-(--site-inset) py-4 md:py-10">
+    <div class="mx-auto max-w-(--site-max-width) md:px-(--site-inset) md:py-10">
       {/* the [3 brand | 2 gray | 3 blue] rail that tops the portfolio and blog */}
       <div aria-hidden="true" class="grid h-1.5 grid-cols-8">
         <span class="col-span-3 bg-accent"></span>
         <span class="col-span-2 bg-line"></span>
         <span class="col-span-3 bg-delta-blue"></span>
       </div>
-      <div class="border border-t-0 border-line bg-surface">
-        <header class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-line px-5 py-4 md:px-8">
+      <div class="border-line bg-surface max-md:min-h-dvh md:border md:border-t-0">
+        <header class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-line px-4 py-2.5 md:px-8 md:py-4">
           <a href="/" class="flex items-center gap-2.5">
             <BrandLogo class="size-8" />
             <span class="font-mono text-sm font-medium text-default">Job Tracker</span>
