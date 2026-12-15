@@ -1,5 +1,6 @@
 import type { CardInput } from '../lib/board';
 import type { Outcome, Stage } from '../lib/stages';
+import { hasDraft, showAttachments } from './attachments';
 import { board, request, save, sendJson } from './board-state';
 import { find, messageOf } from './dom';
 
@@ -41,11 +42,12 @@ export function openJob(id: string | null) {
   syncOutcome();
   errorText.hidden = true;
   original = values();
+  showAttachments(openId);
   if (!dialog.open) dialog.showModal();
   if (!card) name.focus();
 }
 
-const mayClose = () => values() === original || confirm('Close without saving your changes?');
+const mayClose = () => (values() === original && !hasDraft()) || confirm('Close without saving your changes?');
 
 async function whileBusy(action: () => Promise<void>) {
   errorText.hidden = true;
@@ -79,8 +81,15 @@ form.addEventListener('submit', (event) => {
   if (stage.value !== card?.stage) input.stage = stage.value as Stage;
   if (stage.value === 'closed') input.outcome = outcome.value as Outcome;
   void whileBusy(async () => {
-    await save(() => (id ? sendJson('PATCH', `/api/cards/${id}`, input) : sendJson('POST', '/api/cards', input)));
-    dialog.close();
+    if (id) {
+      await save(() => sendJson('PATCH', `/api/cards/${id}`, input));
+      original = values();
+      if (mayClose()) dialog.close();
+    } else {
+      const saved = await save(() => sendJson('POST', '/api/cards', input));
+      // stay open on the new job (the server puts it first), ready for attachments
+      openJob(saved.cards[0]!.id);
+    }
   });
 });
 

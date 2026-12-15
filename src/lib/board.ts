@@ -40,7 +40,16 @@ export interface CardInput {
 export class InputError extends Error {}
 export class NotFoundError extends Error {}
 
-export const LIMITS = { name: 200, description: 2000 } as const;
+export const LIMITS = {
+  name: 200,
+  description: 2000,
+  note: 20_000,
+  url: 2000,
+  title: 200,
+  attachments: 100,
+  fileName: 150,
+  fileBytes: 25 * 1024 * 1024,
+} as const;
 
 export const emptyBoard = (): Board => ({ version: 1, cards: [] });
 
@@ -132,6 +141,47 @@ export function updateCard(board: Board, id: string, input: CardInput, now: stri
   const index = input.beforeId === undefined ? 0 : before < 0 ? cards.length : before;
   cards.splice(index, 0, next);
   return { ...board, cards };
+}
+
+export type AttachmentInput = { type: 'note'; text: string } | { type: 'link'; url: string; title?: string };
+
+/** Notes and links. Files go through the upload route. */
+export function parseAttachmentInput(value: unknown): AttachmentInput {
+  const raw = asRecord(value);
+  if (raw.type === 'note') {
+    const text = parseText(raw.text, 'Note', LIMITS.note);
+    if (!text) throw new InputError('Write something in the note first.');
+    return { type: 'note', text };
+  }
+  if (raw.type === 'link') {
+    const title = raw.title === undefined ? '' : parseText(raw.title, 'Title', LIMITS.title);
+    return { type: 'link', url: parseUrl(raw.url), ...(title && { title }) };
+  }
+  throw new InputError('Unknown attachment type.');
+}
+
+/** Only http and https, so a link can never run a script. "example.com" becomes "https://example.com/". */
+function parseUrl(value: unknown): string {
+  const text = parseText(value, 'Link', LIMITS.url);
+  const url = URL.parse(/^[a-z][a-z\d+.-]*:/i.test(text) ? text : `https://${text}`);
+  if (!text || !url || !['http:', 'https:'].includes(url.protocol)) throw new InputError('Enter a valid web address.');
+  return url.href;
+}
+
+export function addAttachment(board: Board, cardId: string, attachment: Attachment, now: string): Board {
+  const card = findCard(board, cardId);
+  if (card.attachments.length >= LIMITS.attachments) {
+    throw new InputError(`A job can have at most ${LIMITS.attachments} attachments.`);
+  }
+  const next = { ...card, attachments: [...card.attachments, attachment], updatedAt: now };
+  return { ...board, cards: board.cards.map((c) => (c.id === cardId ? next : c)) };
+}
+
+export function removeAttachment(board: Board, cardId: string, attachmentId: string, now: string): Board {
+  const card = findCard(board, cardId);
+  const attachments = card.attachments.filter((a) => a.id !== attachmentId);
+  if (attachments.length === card.attachments.length) throw new NotFoundError('This attachment was already removed.');
+  return { ...board, cards: board.cards.map((c) => (c.id === cardId ? { ...card, attachments, updatedAt: now } : c)) };
 }
 
 export function deleteCard(board: Board, id: string): Board {

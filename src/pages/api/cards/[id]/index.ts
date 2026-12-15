@@ -1,8 +1,9 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { readJson, respond } from '../../../../lib/api';
-import { deleteCard, parseCardInput, updateCard } from '../../../../lib/board';
-import { updateBoard } from '../../../../lib/store';
+import { deleteCard, findCard, parseCardInput, updateCard } from '../../../../lib/board';
+import { fileKey } from '../../../../lib/files';
+import { deleteFiles, updateBoard } from '../../../../lib/store';
 
 export const PATCH: APIRoute = ({ params, request }) =>
   respond(async () => {
@@ -12,4 +13,13 @@ export const PATCH: APIRoute = ({ params, request }) =>
   });
 
 export const DELETE: APIRoute = ({ params }) =>
-  respond(() => updateBoard(env.BUCKET, (board) => deleteCard(board, params.id!)));
+  respond(async () => {
+    const id = params.id!;
+    let keys: string[] = [];
+    const board = await updateBoard(env.BUCKET, (b) => {
+      keys = findCard(b, id).attachments.filter((a) => a.type === 'file').map((a) => fileKey(id, a.id));
+      return deleteCard(b, id);
+    });
+    await deleteFiles(env.BUCKET, keys);
+    return board;
+  });

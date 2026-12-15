@@ -105,7 +105,46 @@ const { board } = Astro.props;
       <button type="button" data-delete class="cursor-pointer font-mono text-xs text-accent underline underline-offset-4">Delete job</button>
     </div>
   </form>
+
+  <p data-attach-hint class="border-t border-line-subtle px-5 py-4 text-sm text-muted">Add the job first, then attach notes, links and files.</p>
+
+  <section id="attachments" aria-labelledby="attachments-title" class="border-t border-line px-5 py-5">
+    <h3 id="attachments-title" class="font-display text-lg">Attachments</h3>
+    <ul data-attachment-list class="mt-3 divide-y divide-line-subtle border-y border-line-subtle empty:hidden"></ul>
+
+    <p data-attach-error role="alert" class="mt-3 text-sm text-accent" hidden></p>
+    <p data-attach-status role="status" class="mt-3 font-mono text-2xs text-muted empty:hidden"></p>
+
+    <label data-drop-zone class="mt-4 block cursor-pointer rounded-sm border border-dashed border-line px-4 py-5 text-center text-sm text-subtle focus-within:outline-2 focus-within:outline-accent hover:border-accent hover:bg-accent-subtle">
+      <input type="file" id="attach-files" multiple class="sr-only" />
+      <span class="font-medium text-default">Choose files</span>, or drop or paste them here
+      <span class="mt-1 block font-mono text-2xs text-muted">Images, PDFs or any other file, up to 25 MB each</span>
+    </label>
+
+    <form id="link-form" class="mt-4 grid gap-2 sm:grid-cols-[2fr_1fr_auto]">
+      <input class="field" name="url" aria-label="Web address" placeholder="Web address" inputmode="url" required maxlength={LIMITS.url} autocomplete="off" />
+      <input class="field" name="title" aria-label="Link title (optional)" placeholder="Title (optional)" maxlength={LIMITS.title} autocomplete="off" />
+      <button class="btn rounded-sm px-4 py-2 font-mono text-xs">Add link</button>
+    </form>
+
+    <form id="note-form" class="mt-4">
+      <textarea class="field" name="text" aria-label="Note" placeholder="Write a note" rows="3" required maxlength={LIMITS.note}></textarea>
+      <button class="btn mt-1 rounded-sm px-4 py-2 font-mono text-xs">Add note</button>
+    </form>
+  </section>
 </dialog>
+
+<template id="attachment-template">
+  <li class="flex items-start gap-3 py-3">
+    <img data-thumb alt="" loading="lazy" class="size-12 shrink-0 rounded-sm border border-line object-cover" hidden />
+    <div class="min-w-0 flex-1 text-sm wrap-anywhere">
+      <p data-note class="max-h-48 overflow-y-auto whitespace-pre-wrap" hidden></p>
+      <a data-link target="_blank" rel="noopener noreferrer" class="text-accent underline underline-offset-4" hidden></a>
+      <p data-detail class="mt-1 font-mono text-2xs text-muted"></p>
+    </div>
+    <button type="button" data-remove class="btn shrink-0 rounded-sm px-2 py-1 font-mono text-2xs">Remove</button>
+  </li>
+</template>
 
 <dialog id="outcome-dialog" aria-labelledby="outcome-dialog-title" class="dialog max-w-sm">
   <form method="dialog" class="px-5 py-5">

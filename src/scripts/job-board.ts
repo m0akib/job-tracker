@@ -1,7 +1,7 @@
 import { updateCard, type Card, type CardInput } from '../lib/board';
 import { OUTCOMES, STAGES, type Outcome, type Stage } from '../lib/stages';
 import { board, onChange, save, sendJson } from './board-state';
-import { find, formatDate, messageOf } from './dom';
+import { find, formatDate, messageOf, showToast } from './dom';
 import { openJob } from './job-dialog';
 
 const template = find<HTMLTemplateElement>('#card-template');
@@ -78,8 +78,7 @@ async function moveCard(id: string, stage: Stage, beforeId?: string | null) {
     await save(() => sendJson('PATCH', `/api/cards/${id}`, input), preview);
     find('[data-status]').textContent = `${card.name} is in ${label(STAGES, stage)}.`;
   } catch (error) {
-    find('[data-error-text]', errorBox).textContent = messageOf(error);
-    errorBox.hidden = false;
+    showToast(messageOf(error));
   }
 }
 

@@ -8,6 +8,16 @@ export async function readBoard(bucket: R2Bucket): Promise<Board> {
   return object ? object.json<Board>() : emptyBoard();
 }
 
+/** The board no longer mentions these files, so a failure only leaves unused data behind. */
+export async function deleteFiles(bucket: R2Bucket, keys: string[]): Promise<void> {
+  if (keys.length === 0) return;
+  try {
+    await bucket.delete(keys);
+  } catch (error) {
+    console.error('Could not delete files:', keys, error);
+  }
+}
+
 /** R2 allows about one write per second to the same key and answers 429 (code 10058) above that. */
 const isRateLimit = (error: unknown) => error instanceof Error && /10058|\b429\b|request rate/i.test(error.message);
 
