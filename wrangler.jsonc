@@ -9,6 +9,8 @@
   "preview_urls": false,
   "routes": [{ "pattern": "jobs.akibh.dev", "custom_domain": true }],
   "assets": { "directory": "./dist", "binding": "ASSETS" },
+  // Not secret. Must be here: a deploy removes plain variables that exist only in the dashboard.
+  "vars": { "ACCESS_TEAM_DOMAIN": "m0akib.cloudflareaccess.com" },
   "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "job-tracker" }],
   "observability": { "enabled": true }
 }

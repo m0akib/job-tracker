@@ -127,7 +127,7 @@ Forgejo `main` → GitHub mirror → Cloudflare Workers Builds. There are no Git
 | Deploy command | `bunx wrangler deploy` |
 | Non-production branch builds | Off |
 
-3. Add `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` as Worker secrets. The site refuses every request until both are set.
+3. Add `ACCESS_AUD` as a Worker secret. `ACCESS_TEAM_DOMAIN` is in `wrangler.jsonc`. The site refuses every request until both are set.
 
 `wrangler.jsonc` defines the R2 binding and the `jobs.akibh.dev` custom domain, so neither is added by hand.
 

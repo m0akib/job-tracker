@@ -20,9 +20,9 @@ Keep `@astrojs/cloudflare` on v14. v15 no longer reads `wrangler.jsonc` and need
 
 Cloudflare Workers Builds deploys `main` from the GitHub mirror. The build settings are in the plan.
 
-The site answers 503 until these Worker secrets are set:
+The Access check needs two values. The site answers 503 if either is missing:
 
-| Secret | Value |
-|---|---|
-| `ACCESS_TEAM_DOMAIN` | `<team>.cloudflareaccess.com` |
-| `ACCESS_AUD` | Application Audience (AUD) tag of the Access application |
+| Name | Where it is set | Value |
+|---|---|---|
+| `ACCESS_TEAM_DOMAIN` | `vars` in `wrangler.jsonc` | `<team>.cloudflareaccess.com` |
+| `ACCESS_AUD` | Worker secret in the Cloudflare dashboard | Application Audience (AUD) tag of the Access application |
