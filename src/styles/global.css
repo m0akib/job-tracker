@@ -406,3 +406,45 @@
   font-weight: 400;
   font-display: swap;
 }
+
+@utility field {
+  width: 100%;
+  border: 1px solid var(--ui-border);
+  border-radius: 2px;
+  background-color: var(--ui-canvas);
+  color: var(--ui-text);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  &:focus-visible {
+    outline: 2px solid var(--ui-accent);
+    outline-offset: -1px;
+  }
+}
+
+@utility label {
+  display: block;
+  margin-bottom: 0.375rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: var(--ui-text-muted);
+}
+
+@utility dialog {
+  margin: auto;
+  width: min(100% - 2rem, 36rem);
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  border: 1px solid var(--ui-border);
+  background-color: var(--ui-surface);
+  color: var(--ui-text);
+  &::backdrop {
+    background: rgb(0 0 0 / 0.55);
+  }
+}
+
+.dark { color-scheme: dark; } /* native date pickers and menus */
+
+/* where a dragged card will land */
+[data-card].drop-before { box-shadow: 0 -3px 0 var(--ui-accent); }
+[data-column].drop-end [data-list] { box-shadow: 0 3px 0 var(--ui-accent); }
+[data-card].dragging { opacity: 0.4; }

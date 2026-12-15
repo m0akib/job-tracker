@@ -1,0 +1,128 @@
+---
+/** Dashboard, board and dialogs. The markup is here; src/scripts/job-board.ts fills it in and handles changes. */
+import { LIMITS, type Board } from '../../lib/board';
+import { OUTCOMES, STAGES } from '../../lib/stages';
+
+interface Props {
+  board: Board;
+}
+const { board } = Astro.props;
+---
+
+<div id="board-data" data-board={JSON.stringify(board)} hidden></div>
+
+<div class="flex items-center justify-between gap-4 border-b border-line px-5 py-5 md:px-8">
+  <h1 class="font-display text-2xl">Job board</h1>
+  <button type="button" data-new class="btn-primary rounded-sm px-4 py-2 font-mono text-xs">Add job</button>
+</div>
+
+<nav aria-label="Jobs by stage" class="grid grid-cols-3 gap-px border-b border-line bg-line-subtle md:grid-cols-6">
+  {
+    STAGES.map((stage) => (
+      <a href={`#stage-${stage.id}`} class="bg-surface px-4 py-4 hover:bg-accent-subtle focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent">
+        <span data-count={stage.id} class="block font-display text-3xl leading-none">{board.cards.filter((c) => c.stage === stage.id).length}</span>
+        <span class="mt-2 block font-mono text-2xs text-muted">{stage.label}</span>
+      </a>
+    ))
+  }
+</nav>
+
+<dl class="flex flex-wrap gap-x-6 gap-y-1 border-b border-line px-5 py-3 font-mono text-2xs text-muted md:px-8">
+  {
+    OUTCOMES.map((outcome) => (
+      <div class="flex gap-2">
+        <dt>{outcome.label}</dt>
+        <dd data-outcome-count={outcome.id} class="text-default">{board.cards.filter((c) => c.outcome === outcome.id).length}</dd>
+      </div>
+    ))
+  }
+</dl>
+
+<div class="relative grid auto-cols-[minmax(14rem,1fr)] grid-flow-col overflow-x-auto" tabindex="0" role="region" aria-label="Job stages">
+  {
+    STAGES.map((stage) => (
+      <section data-column={stage.id} aria-labelledby={`stage-${stage.id}`} class="flex min-h-96 min-w-0 flex-col border-l border-line-subtle first:border-l-0">
+        <h2 id={`stage-${stage.id}`} class="border-b border-line-subtle bg-canvas px-4 py-3 font-mono text-2xs uppercase tracking-widest text-accent target:bg-accent-subtle">
+          {stage.label}
+        </h2>
+        <p data-empty class="px-4 pt-5 font-mono text-2xs text-muted" hidden>No jobs yet</p>
+        <ul data-list class="m-3 flex flex-col gap-3"></ul>
+      </section>
+    ))
+  }
+</div>
+
+<template id="card-template">
+  <li data-card draggable="true" class="cursor-grab rounded-sm border border-line bg-surface-strong p-3">
+    <button type="button" data-open class="block w-full cursor-pointer text-left text-sm font-medium wrap-anywhere hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"></button>
+    <p data-description class="mt-1 line-clamp-3 text-xs whitespace-pre-line text-subtle wrap-anywhere"></p>
+    <p data-meta class="mt-2 font-mono text-2xs text-muted"></p>
+    <label class="mt-3 flex items-center gap-2 font-mono text-2xs text-muted">
+      <span class="shrink-0">Move to</span>
+      <select data-move class="field min-w-0 cursor-pointer px-2 py-1 text-xs">
+        {STAGES.map((stage) => <option value={stage.id}>{stage.label}</option>)}
+      </select>
+    </label>
+  </li>
+</template>
+
+<dialog id="job-dialog" aria-labelledby="job-dialog-title" class="dialog">
+  <div class="flex items-center justify-between gap-4 border-b border-line px-5 py-4">
+    <h2 id="job-dialog-title" class="font-display text-xl"></h2>
+    <button type="button" data-close class="btn rounded-sm px-3 py-1.5 font-mono text-2xs">Close</button>
+  </div>
+  <form id="job-form" class="space-y-4 px-5 py-5">
+    <div>
+      <label class="label" for="job-name">Name</label>
+      <input class="field" id="job-name" name="name" required maxlength={LIMITS.name} autocomplete="off" />
+    </div>
+    <div>
+      <label class="label" for="job-description">Description</label>
+      <textarea class="field" id="job-description" name="description" rows="3" maxlength={LIMITS.description}></textarea>
+    </div>
+    <div class="grid gap-4 sm:grid-cols-3">
+      <div>
+        <label class="label" for="job-date">Deadline or exam date</label>
+        <input class="field" id="job-date" name="date" type="date" />
+      </div>
+      <div>
+        <label class="label" for="job-stage">Stage</label>
+        <select class="field" id="job-stage" name="stage">
+          {STAGES.map((stage) => <option value={stage.id}>{stage.label}</option>)}
+        </select>
+      </div>
+      <div data-outcome-field>
+        <label class="label" for="job-outcome">Outcome</label>
+        <select class="field" id="job-outcome" name="outcome" required>
+          <option value="">Choose…</option>
+          {OUTCOMES.map((outcome) => <option value={outcome.id}>{outcome.label}</option>)}
+        </select>
+      </div>
+    </div>
+    <p data-form-error role="alert" class="text-sm text-accent" hidden></p>
+    <div class="flex items-center justify-between gap-4">
+      <button type="submit" class="btn-primary rounded-sm px-4 py-2 font-mono text-xs">Save</button>
+      <button type="button" data-delete class="cursor-pointer font-mono text-xs text-accent underline underline-offset-4">Delete job</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="outcome-dialog" aria-labelledby="outcome-dialog-title" class="dialog max-w-sm">
+  <form method="dialog" class="px-5 py-5">
+    <h2 id="outcome-dialog-title" class="font-display text-xl">How did it end?</h2>
+    <div class="mt-4 grid gap-2">
+      {OUTCOMES.map((outcome) => <button value={outcome.id} class="btn rounded-sm px-4 py-2 font-mono text-xs">{outcome.label}</button>)}
+      <button value="" class="mt-2 cursor-pointer font-mono text-xs text-muted underline underline-offset-4">Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<p data-status role="status" class="sr-only"></p>
+<div data-error role="alert" class="fixed inset-x-4 bottom-4 z-40 mx-auto flex max-w-lg items-center justify-between gap-4 rounded-sm border border-accent bg-surface px-4 py-3 text-sm" hidden>
+  <span data-error-text></span>
+  <button type="button" data-error-close class="btn shrink-0 rounded-sm px-3 py-1 font-mono text-2xs">Dismiss</button>
+</div>
+
+<script>
+  import '../../scripts/job-board';
+</script>
