@@ -84,8 +84,8 @@ interface Board {
 |---|---|
 | `GET /` | Dashboard and board |
 | `POST /api/cards` | Create a card |
-| `PATCH /api/cards/:id` | Edit a card |
-| `POST /api/cards/:id/move` | Change stage or position |
+| `GET /api/board` | Latest board, read when returning to the tab |
+| `PATCH /api/cards/:id` | Edit a card, its stage or its position |
 | `DELETE /api/cards/:id` | Delete a card and its files |
 | `POST /api/cards/:id/attachments` | Add a note or link |
 | `PUT /api/cards/:id/files` | Upload one file |

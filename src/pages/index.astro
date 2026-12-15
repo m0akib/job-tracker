@@ -1,20 +1,12 @@
 ---
+import { env } from 'cloudflare:workers';
+import JobBoard from '../components/islands/JobBoard.astro';
 import Layout from '../layouts/Layout.astro';
-import { STAGES } from '../lib/stages';
+import { readBoard } from '../lib/store';
+
+const board = await readBoard(env.BUCKET);
 ---
 
 <Layout>
-  <h1 class="sr-only">Job board</h1>
-  <div class="grid auto-cols-[minmax(13rem,1fr)] grid-flow-col overflow-x-auto" tabindex="0" role="region" aria-label="Job stages">
-    {
-      STAGES.map((stage) => (
-        <section aria-labelledby={`stage-${stage.id}`} class="min-h-96 border-l border-line-subtle first:border-l-0">
-          <h2 id={`stage-${stage.id}`} class="border-b border-line-subtle bg-canvas px-4 py-3 font-mono text-2xs uppercase tracking-widest text-accent">
-            {stage.label}
-          </h2>
-          <p class="px-4 py-6 font-mono text-2xs text-muted">No jobs yet</p>
-        </section>
-      ))
-    }
-  </div>
+  <JobBoard board={board} />
 </Layout>

@@ -1,0 +1,6 @@
+{
+  // Browser code. Checked on its own because Cloudflare's Worker types redefine DOM types such as Element.
+  "extends": "astro/tsconfigs/strict",
+  "include": ["./**/*"],
+  "compilerOptions": { "types": [] }
+}

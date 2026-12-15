@@ -7,4 +7,11 @@ export const STAGES = [
   { id: 'closed', label: 'Closed' },
 ] as const;
 
+export const OUTCOMES = [
+  { id: 'selected', label: 'Selected' },
+  { id: 'rejected', label: 'Rejected' },
+  { id: 'skipped', label: 'Skipped' },
+] as const;
+
 export type Stage = (typeof STAGES)[number]['id'];
+export type Outcome = (typeof OUTCOMES)[number]['id'];

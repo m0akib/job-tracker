@@ -8,7 +8,7 @@
     "dev": "bun run types && astro dev",
     "build": "astro build",
     "preview": "bun run build && wrangler dev",
-    "check": "bun run types && tsc --noEmit",
+    "check": "bun run types && tsc --noEmit && tsc --noEmit -p src/scripts",
     "test": "bun test"
   },
   "dependencies": {
