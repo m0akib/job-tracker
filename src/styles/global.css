@@ -448,3 +448,4 @@
 [data-card].drop-before { box-shadow: 0 -3px 0 var(--ui-accent); }
 [data-column].drop-end [data-list] { box-shadow: 0 3px 0 var(--ui-accent); }
 [data-card].dragging { opacity: 0.4; }
+.drop-files { border-color: var(--ui-accent); background-color: var(--ui-accent-subtle); }
